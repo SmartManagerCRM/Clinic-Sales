@@ -96,6 +96,45 @@ Open the URL Vite prints (usually http://localhost:5173).
 5. Deploy. You'll get a live URL you can share with your logged-in sales
    team and partners.
 
+## 8. Deploy to Hostinger
+
+This is a static single-page app (no server-side code), so it's deployed by
+building it and uploading the output to your Hostinger web space.
+
+1. Build it locally, with your real `.env` in place:
+   ```bash
+   npm install
+   npm run build
+   ```
+   This produces a `dist/` folder containing `index.html` and an `assets/`
+   folder. It also includes `dist/.htaccess` (from `public/.htaccess`),
+   which enables gzip compression, long-term caching for hashed assets, and
+   a same-origin fallback to `index.html`.
+
+2. **Upload via hPanel File Manager (works on any plan, no extra setup):**
+   - Zip the *contents* of `dist/` (not the `dist` folder itself — zip
+     `index.html`, `assets/`, and `.htaccess` directly).
+   - In hPanel, go to **Files > File Manager**, open `public_html` (or the
+     subfolder for your domain), delete any placeholder files, then
+     **Upload** your zip and use **Extract** on it.
+
+   **Or upload via FTP:** In hPanel go to **Files > FTP Accounts** for your
+   credentials, then use an FTP client (e.g. FileZilla) to upload the
+   contents of `dist/` into `public_html`.
+
+3. Add your domain/subdomain to point at that `public_html` folder (hPanel
+   does this automatically for the primary domain; for a subdomain use
+   **Domains > Subdomains** first).
+
+4. Since `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are baked into the
+   build at build time, there's nothing further to configure on Hostinger
+   itself — just re-run `npm run build` and re-upload whenever you change
+   `.env` or the app code.
+
+Hostinger's shared/business hosting only serves static files, so keep using
+Supabase (not a Hostinger database) as the backend — the app already talks
+to Supabase directly from the browser.
+
 ## Importing Clinics or Partners from Excel
 
 On the Clinics or Partners page, click **Import** and choose a `.csv`,
